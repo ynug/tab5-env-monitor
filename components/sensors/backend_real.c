@@ -1,5 +1,5 @@
 /*
- * SHT35 (0x44) / BMP581 (0x47) / SCD41 (0x62) on PORT.A: G53 SDA / G54 SCL, 100 kHz, pull-ups on
+ * SHT35 (0x44) / BMP581 (0x47) / SCD41 (0x62) on the M5-Bus: G47 SDA / G48 SCL, 100 kHz, pull-ups on
  * the sensor board (docs/SPEC.md 1.4, 3.1, 3.3).
  *
  * Every transaction is retried 3 times (NACK, timeout or CRC). A sensor failing FAIL_LIMIT reads
@@ -20,8 +20,8 @@
 
 static const char *TAG = "sensors.i2c";
 
-#define PORTA_SDA       53
-#define PORTA_SCL       54
+#define SENSOR_SDA      47      /* M5-Bus pin 23 */
+#define SENSOR_SCL      48      /* M5-Bus pin 22 */
 #define I2C_HZ          100000
 #define I2C_TIMEOUT_MS  50
 #define RETRIES         3
@@ -75,11 +75,11 @@ static void bus_destroy(void)
 
 static esp_err_t bus_create(void)
 {
-    board_i2c_recover(PORTA_SDA, PORTA_SCL);
+    board_i2c_recover(SENSOR_SDA, SENSOR_SCL);
     const i2c_master_bus_config_t cfg = {
         .i2c_port = -1,
-        .sda_io_num = PORTA_SDA,
-        .scl_io_num = PORTA_SCL,
+        .sda_io_num = SENSOR_SDA,
+        .scl_io_num = SENSOR_SCL,
         .clk_source = I2C_CLK_SRC_DEFAULT,
         .glitch_ignore_cnt = 7,
         .flags.enable_internal_pullup = false,     /* 4.7 kOhm on the sensor board */
@@ -335,7 +335,7 @@ static esp_err_t real_init(void)
         }
     }
     for (int d = 0; d < DEV_COUNT; d++) {
-        ESP_LOGI(TAG, "PORT.A 0x%02x %s: %s", ADDR[d], NAME[d], s_dev[d].ok ? "found" : "not found");
+        ESP_LOGI(TAG, "M5-Bus 0x%02x %s: %s", ADDR[d], NAME[d], s_dev[d].ok ? "found" : "not found");
     }
     if (err != ESP_OK || !present_mask()) {
         bus_destroy();
@@ -508,7 +508,7 @@ static esp_err_t real_frc(uint16_t target_ppm, int16_t *correction)
 }
 
 const sensor_backend_t backend_real = {
-    .name = "PORT.A",
+    .name = "M5-Bus",
     .is_sim = false,
     .init = real_init,
     .begin_tick = real_begin_tick,

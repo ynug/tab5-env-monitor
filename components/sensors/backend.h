@@ -24,7 +24,7 @@ typedef struct {
     uint8_t (*present)(void);
 } sensor_backend_t;
 
-/* init fails with ESP_ERR_NOT_FOUND when no sensor answers on PORT.A */
+/* init fails with ESP_ERR_NOT_FOUND when no sensor answers on the M5-Bus */
 extern const sensor_backend_t backend_real;
 extern const sensor_backend_t backend_sim;
 

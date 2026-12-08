@@ -11,7 +11,7 @@ typedef enum {
     BOARD_LCD_ST7121,
 } board_lcd_t;
 
-/* Internal I2C, LCD revision probe, PORT.A 5V output, SoC temperature sensor. Call once before display_init(). */
+/* Internal I2C, LCD revision probe, external 5V off, SoC temperature sensor. Call once before display_init(). */
 esp_err_t board_init(void);
 
 /* Free a bus whose slave holds SDA low (SCL pulses + STOP). The pins are reset afterwards. */
@@ -19,7 +19,6 @@ void board_i2c_recover(int sda, int scl);
 
 board_lcd_t board_lcd_type(void);
 const char *board_lcd_name(void);
-bool board_ext5v_enabled(void);
 /* ESP32-P4 die temperature in degC, NAN if unavailable */
 float board_soc_temp(void);
 

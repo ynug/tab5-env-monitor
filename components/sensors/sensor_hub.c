@@ -136,7 +136,7 @@ static const sensor_backend_t *pick_backend(void)
     if (backend_real.init() == ESP_OK) {
         return &backend_real;
     }
-    ESP_LOGW(TAG, "no sensor on PORT.A: using the simulator");
+    ESP_LOGW(TAG, "no sensor on the M5-Bus: using the simulator");
     ESP_ERROR_CHECK(backend_sim.init());
     return &backend_sim;
 }

@@ -16,7 +16,7 @@ typedef struct {
     bool sim;
     bool demo;          /* disp shows the demo, not the sensors */
     const char *backend;
-    uint8_t present;    /* SENSOR_PRESENT_* answering on PORT.A (real sensors only) */
+    uint8_t present;    /* SENSOR_PRESENT_* answering on the M5-Bus (real sensors only) */
 } sensor_live_t;
 
 #define SENSOR_PRESENT_SHT35    0x01

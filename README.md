@@ -30,14 +30,14 @@ M5Stack Tab5 に自作のセンサー基板をつないで、部屋の **CO2・�
 |---|---|
 | 本体 | M5Stack Tab5（ESP32-P4、5 インチ 1280×720 を横向きで使用） |
 | センサー基板（自作） | SCD41（CO2）/ SHT35（温度・湿度）/ BMP581（気圧）。I2C、3.3V、Qwiic コネクタ |
-| 接続 | Tab5 の PORT.A（Grove, 5V）→ 3.3V レギュレーターを載せた変換アダプタ → Qwiic ケーブル → センサー基板 |
+| 接続 | Tab5 背面の M5-Bus（3V3 / GND / G47 = SDA / G48 = SCL）→ Qwiic ケーブル → センサー基板 |
 
 接続とセンサーの設定は [docs/SPEC.md](docs/SPEC.md) の「1. ハードウェア」にあります。
 
-基板を自分で作りたい人へ: センサー基板の製造データ（JLCPCB 用のガーバー・BOM・部品の位置ファイル）は、ほかのプロジェクトと共通の別リポジトリ [env-sensor-board](https://github.com/ynug/env-sensor-board) にあります。Tab5 用の変換基板は [hardware/](hardware/README.md) にあります。
+基板を自分で作りたい人へ: センサー基板の製造データ（JLCPCB 用のガーバー・BOM・部品の位置ファイル）は、ほかのプロジェクトと共通の別リポジトリ [env-sensor-board](https://github.com/ynug/env-sensor-board) にあります。
 
 > [!WARNING]
-> PORT.A の 5V をセンサー基板に直接つながないでください。BMP581 などの定格（3.3V）を超えます。
+> センサー基板は 3.3V 専用です。M5-Bus の 5V・HVIN・BAT や PORT.A の 5V につながないでください。BMP581 などの定格（3.3V）を超えます。
 
 ## ビルドと書き込み
 
@@ -84,7 +84,6 @@ components/
   controller/        センサー・アラーム・音声・画面の明るさのつなぎ込み
   ui/                画面（センサー・グラフ・設定・デモ）
 docs/SPEC.md         仕様書（ハードウェア・画面・記録・アラームの詳細）
-hardware/            変換基板の製造データ（センサー基板は env-sensor-board リポジトリ）
 ```
 
 ## 関連リポジトリ

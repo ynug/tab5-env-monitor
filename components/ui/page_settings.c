@@ -22,13 +22,13 @@
 #define SECTION_W   (1280 - UI_PAD * 2)
 
 enum {
-    DIAG_LCD, DIAG_EXT5V, DIAG_SOC_TEMP, DIAG_CPU, DIAG_PSRAM, DIAG_SRAM, DIAG_UPTIME, DIAG_FW,
+    DIAG_LCD, DIAG_SOC_TEMP, DIAG_CPU, DIAG_PSRAM, DIAG_SRAM, DIAG_UPTIME, DIAG_FW,
     DIAG_SOURCE, DIAG_SENSORS, DIAG_CLOCK, DIAG_RAM_HIST, DIAG_FLASH_HIST, DIAG_SCD_OFFSET, DIAG_REJECTS, DIAG_COUNT
 };
 
 static const char *DIAG_NAMES[DIAG_COUNT] = {
-    "液晶", "PORT.A 5V出力", "SoC温度", "CPU", "PSRAM 空き", "内部RAM 空き", "稼働時間", "ファームウェア",
-    "データ源", "センサー（PORT.A）", "時刻", "記録（RAM・24時間）", "記録（フラッシュ）", "SCD41 温度補正", "除外した値（範囲外／外れ値）",
+    "液晶", "SoC温度", "CPU", "PSRAM 空き", "内部RAM 空き", "稼働時間", "ファームウェア",
+    "データ源", "センサー（M5-Bus）", "時刻", "記録（RAM・24時間）", "記録（フラッシュ）", "SCD41 温度補正", "除外した値（範囲外／外れ値）",
 };
 
 static lv_obj_t *s_diag_val[DIAG_COUNT];
@@ -619,7 +619,6 @@ void page_settings_create(lv_obj_t *page)
 
     char buf[96];
     lv_label_set_text(s_diag_val[DIAG_LCD], board_lcd_name());
-    lv_label_set_text(s_diag_val[DIAG_EXT5V], board_ext5v_enabled() ? "ON" : "失敗");
 
     esp_chip_info_t chip;
     esp_chip_info(&chip);

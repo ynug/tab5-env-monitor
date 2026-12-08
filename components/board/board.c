@@ -21,7 +21,6 @@ static const char *TAG = "board";
 #define EXT5V_EN_PIN        IO_EXPANDER_PIN_NUM_2
 
 static board_lcd_t s_lcd = BOARD_LCD_UNKNOWN;
-static bool s_ext5v;
 static temperature_sensor_handle_t s_tsens;
 
 static board_lcd_t probe_lcd(void)
@@ -115,13 +114,14 @@ void board_i2c_recover(int sda, int scl)
     gpio_reset_pin(scl);
 }
 
-static esp_err_t ext5v_enable(void)
+/* The sensors run from the M5-Bus 3.3V: keep the unused external 5V off, next to their pins */
+static esp_err_t ext5v_disable(void)
 {
     esp_io_expander_handle_t io = bsp_io_expander_init();
     ESP_RETURN_ON_FALSE(io, ESP_FAIL, TAG, "io expander");
     ESP_RETURN_ON_ERROR(esp_io_expander_set_dir(io, EXT5V_EN_PIN, IO_EXPANDER_OUTPUT), TAG, "dir");
     ESP_RETURN_ON_ERROR(esp_io_expander_set_output_mode(io, EXT5V_EN_PIN, IO_EXPANDER_OUTPUT_MODE_PUSH_PULL), TAG, "mode");
-    ESP_RETURN_ON_ERROR(esp_io_expander_set_level(io, EXT5V_EN_PIN, 1), TAG, "level");
+    ESP_RETURN_ON_ERROR(esp_io_expander_set_level(io, EXT5V_EN_PIN, 0), TAG, "level");
     return ESP_OK;
 }
 
@@ -133,8 +133,9 @@ esp_err_t board_init(void)
     s_lcd = probe_lcd();
     ESP_LOGI(TAG, "LCD: %s", board_lcd_name());
 
-    s_ext5v = ext5v_enable() == ESP_OK;
-    ESP_LOGI(TAG, "EXT 5V: %s", s_ext5v ? "on" : "failed");
+    if (ext5v_disable() != ESP_OK) {
+        ESP_LOGW(TAG, "EXT 5V: could not be turned off");
+    }
 
     const temperature_sensor_config_t tcfg = TEMPERATURE_SENSOR_CONFIG_DEFAULT(-10, 80);
     if (temperature_sensor_install(&tcfg, &s_tsens) == ESP_OK) {
@@ -158,11 +159,6 @@ const char *board_lcd_name(void)
     case BOARD_LCD_ST7121:   return "ST7121";
     default:                 return "unknown";
     }
-}
-
-bool board_ext5v_enabled(void)
-{
-    return s_ext5v;
 }
 
 float board_soc_temp(void)
